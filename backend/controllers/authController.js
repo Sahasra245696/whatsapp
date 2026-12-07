@@ -431,7 +431,7 @@ const verifyOtp = async (req, res) => {
 };
 
 
-const updateProfile = async(req , res) => {a
+const updateProfile = async(req , res) => {
     const {username , agreed , about } = req.body;
     const userId = req.user.userId;
     try {
