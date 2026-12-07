@@ -73,30 +73,12 @@ const sendOtpToEmail = async (email, otp) => {
 module.exports = sendOtpToEmail;
 */
 
-const nodemailer = require('nodemailer');
+const { Resend } = require('resend');
 
-const dotenv = require('dotenv');
-dotenv.config();
-
-const transporter = nodemailer.createTransport({
-    service: 'gmail',
-    auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS
-    }
-});
-
-transporter.verify((error, success) => {
-    if (error) {
-        console.error('Gmail services connection failed:', error.message);
-    } else {
-        console.log('Gmail configured properly and ready to send email');
-    }
-});
+const resend = new Resend(process.env.RESEND_API_KEY);
 
 // Send OTP email
 const sendOtpToEmail = async (email, otp) => {
-
     const html = `
         <div style="font-family: Arial, sans-serif; color: #333; line-height: 1.6;">
             <h2 style="color: #075e54;">WhatsApp Web Verification</h2>
@@ -129,18 +111,23 @@ const sendOtpToEmail = async (email, otp) => {
     `;
 
     try {
-        const info = await transporter.sendMail({
-            from: `"WhatsApp Web" <${process.env.EMAIL_USER}>`,
+        const { data, error } = await resend.emails.send({
+            from: 'WhatsApp Web <onboarding@resend.dev>',
             to: email,
-            subject: "Your WhatsApp Verification Code",
+            subject: 'Your WhatsApp Verification Code',
             html
         });
 
-        console.log("OTP email sent:", info.messageId);
-        return info;
+        if (error) {
+            console.error('Resend email error:', error);
+            throw new Error(error.message);
+        }
+
+        console.log('OTP email sent:', data.id);
+        return data;
 
     } catch (error) {
-        console.error("Failed to send OTP email:", error.message);
+        console.error('Failed to send OTP email:', error.message);
         throw error;
     }
 };
