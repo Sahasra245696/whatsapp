@@ -112,7 +112,7 @@ const sendOtpToEmail = async (email, otp) => {
 
     try {
         const { data, error } = await resend.emails.send({
-            from: 'WhatsApp Web <onboarding@resend.dev>',
+            from: 'WhatsApp Web <otp@YOURDOMAIN.com>',
             to: email,
             subject: 'Your WhatsApp Verification Code',
             html
