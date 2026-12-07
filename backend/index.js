@@ -92,14 +92,22 @@ const PORT = process.env.PORT || 8000;
 
 const app = express();
 
+// CORS configuration
+const allowedOrigin = process.env.FRONTEND_URL || 'http://localhost:3000';
+
 const corsOption = {
-    origin: 'http://localhost:3000',
-    credentials: true
+    origin: allowedOrigin,
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization']
 };
 
-console.log("CORS configured for:", corsOption.origin);
+console.log("CORS configured for:", allowedOrigin);
 
 app.use(cors(corsOption));
+
+// Handle preflight requests
+app.options(/.*/, cors(corsOption));
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
